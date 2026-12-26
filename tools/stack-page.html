@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; object-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Find issues in the open source packages you already use. Match a project file on your own device, then pick a task to tackle in your editor."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Give back to the libraries you use" />
+    <meta
+      property="og:description"
+      content="Pick a task from your dependencies and share a shortlist with your team. No upload or sign-in."
+    />
+    <meta property="og:image" content="https://opentoken2.vercel.app/stack.png" />
+    <meta
+      property="og:image:alt"
+      content="OpenToken matching project dependencies to GitHub issues marked for help."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://opentoken2.vercel.app/stack" />
+    <link rel="icon" href="data:image/svg+xml;base64,__ICON__" />
+    <title>Give back to your dependencies · OpenToken</title>
+    <style>
+      :root {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        color: #111827;
+        background: #fff;
+        --ink: #111827;
+        --blue: #164bd8;
+        --line: #dce2ea;
+        --washed: #f4f6fa;
+        --quiet: #536078;
+        font-size: 16px;
+        letter-spacing: -0.018em;
+        -webkit-text-size-adjust: 100%;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      ul {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: inherit;
+        min-width: 0;
+        max-width: 100%;
+        border: 0;
+        outline-offset: 3px;
+        background: transparent;
+        color: inherit;
+      }
+      button,
+      a,
+      select,
+      summary {
+        touch-action: manipulation;
+        cursor: pointer;
+      }
+      a,
+      button {
+        font-weight: 590;
+        color: var(--blue);
+        text-decoration: none;
+      }
+      button {
+        padding: 0;
+      }
+      p {
+        color: var(--quiet);
+        line-height: 1.48;
+      }
+      a:hover,
+      button:not(:disabled):hover,
+      summary:hover {
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #839df9;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.52;
+      }
+      header,
+      main,
+      footer {
+        width: min(1030px, 100% - 60px);
+        margin: auto;
+      }
+      header,
+      footer,
+      .brand,
+      nav,
+      .action,
+      .launch,
+      .how,
+      .how > div,
+      .section-title,
+      .field,
+      .badges,
+      .cart,
+      .navrow,
+      .subline,
+      .open,
+      .filters,
+      .shareActions,
+      .stackNote,
+      .headings,
+      .bottom {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer,
+      .cart,
+      .headings,
+      .navrow,
+      .bottom,
+      .section-title,
+      .stackNote {
+        justify-content: space-between;
+      }
+      header {
+        min-height: 65px;
+        border-bottom: 1px solid var(--line);
+      }
+      header a,
+      footer a,
+      .how,
+      .action,
+      .open,
+      .selectTask,
+      .textBtn {
+        font-size: 14px;
+      }
+      .brand {
+        gap: 7px;
+        font-size: 21px;
+        font-weight: 740;
+        letter-spacing: -0.054em;
+        color: var(--ink);
+      }
+      .brand img {
+        height: 26px;
+        width: 26px;
+      }
+      nav {
+        gap: 24px;
+      }
+      nav a,
+      footer a {
+        color: var(--quiet);
+      }
+      .action,
+      .open,
+      .selectTask {
+        border-radius: 9px;
+        min-height: 40px;
+        justify-content: center;
+        gap: 7px;
+        line-height: 1.3;
+      }
+      .action {
+        background: var(--blue);
+        color: white;
+        padding: 10px 16px;
+        min-height: 45px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .action:hover {
+        background: #0b3ac2;
+        text-decoration: none !important;
+      }
+      #hero {
+        display: grid;
+        grid-template-columns: 1.06fr 1fr;
+        align-items: stretch;
+        gap: 5.5%;
+        padding: 46px 0 38px;
+      }
+      h1 {
+        font-size: clamp(36px, 4.3vw, 53px);
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 1.03;
+        text-wrap: balance;
+      }
+      .launch {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 17px;
+      }
+      .launch > p {
+        font-size: 18px;
+        max-width: 470px;
+        line-height: 1.5;
+      }
+      #drop {
+        border: 1.5px dashed #87a3ef;
+        border-radius: 17px;
+        padding: 23px 25px;
+        background: #f3f7ff;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: 10px;
+      }
+      #drop.dragging {
+        background: #e6edff;
+        box-shadow: inset 0 0 0 2px var(--blue);
+      }
+      #drop h2 {
+        font-size: 20px;
+        font-weight: 675;
+        letter-spacing: -0.028em;
+      }
+      #drop p {
+        font-size: 14px;
+        line-height: 1.48;
+      }
+      .how {
+        margin-top: 4px;
+        gap: 15px;
+      }
+      .how > div {
+        font-size: 13px;
+        gap: 5px;
+        color: #154b36;
+        line-height: 1.24;
+      }
+      .how svg {
+        flex-shrink: 0;
+      }
+      #fileInfo,
+      #notice {
+        font-size: 14px;
+      }
+      #notice:not(:empty) {
+        margin: -20px 0 22px;
+        padding: 11px 14px;
+        color: #83420d;
+        border-radius: 8px;
+        background: #fff6eb;
+      }
+      .headings {
+        align-items: flex-end;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      h2 {
+        font-size: 24px;
+        letter-spacing: -0.034em;
+        line-height: 1.2;
+      }
+      .headings p {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .field {
+        border: 1px solid #cdd5e2;
+        border-radius: 10px;
+        gap: 8px;
+        padding: 0 12px;
+        color: var(--quiet);
+        min-width: 230px;
+      }
+      .field input {
+        font-size: 16px;
+        height: 42px;
+        flex: 1;
+        color: var(--ink);
+        width: 198px;
+      }
+      .field:focus-within {
+        outline: 3px solid #98adfb;
+      }
+      .field input:focus {
+        outline: none;
+      }
+      .field svg {
+        flex-shrink: 0;
+      }
+      .filters {
+        gap: 5px;
+      }
+      .filters button,
+      .filters select {
+        font-size: 14px;
+        border-radius: 8px;
+        padding: 0 13px;
+        min-height: 38px;
+        font-weight: 600;
+        color: #41516a;
+        background: var(--washed);
+      }
+      .filters select {
+        padding: 0 12px;
+      }
+      .filters button[aria-pressed='true'] {
+        color: #fff;
+        background: #152033;
+      }
+      .subline {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .subline small {
+        overflow-wrap: anywhere;
+        color: #476076;
+        font-size: 14px;
+      }
+      .subline .pkg {
+        font-weight: 640;
+        color: #172b43;
+        font-size: 15px;
+      }
+      .subline .age {
+        font-size: 13px;
+      }
+      .navrow {
+        padding: 19px 0 14px;
+        gap: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .navrow label {
+        font-size: 14px;
+        color: var(--quiet);
+      }
+      #listStatus {
+        color: var(--quiet);
+        font-size: 14px;
+      }
+      #results,
+      #saved {
+        padding: 0;
+        list-style: none;
+      }
+      .task {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding: 19px 0;
+      }
+      .task h3 {
+        font-size: 18px;
+        font-weight: 625;
+        margin: 6px 0;
+        letter-spacing: -0.023em;
+        line-height: 1.34;
+        overflow-wrap: anywhere;
+      }
+      .task h3 a {
+        color: var(--ink);
+        font-weight: inherit;
+      }
+      .task h3 a:hover {
+        color: var(--blue);
+      }
+      .subline .dot {
+        border: 2px solid #178952;
+        width: 13px;
+        height: 13px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .dot:before {
+        content: '';
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #178952;
+      }
+      .badges {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .badges span {
+        display: inline-flex;
+        color: #226248;
+        background: #e6f6eb;
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 560;
+      }
+      .badges .first {
+        background: #f0ebff;
+        color: #5632a4;
+      }
+      .badges .repo,
+      .repo {
+        font-size: 13px;
+        color: #56647a;
+        overflow-wrap: anywhere;
+      }
+      .open,
+      .selectTask {
+        display: inline-flex;
+        padding: 9px 12px;
+      }
+      .open {
+        background: #edf3ff;
+        color: #0d45c6;
+      }
+      .selectTask {
+        border: 1px solid var(--line);
+        color: #2d3a50;
+        min-width: 78px;
+      }
+      .selectTask[aria-pressed='true'] {
+        color: #104b36;
+        background: #e6f6eb;
+        border-color: #b1dfc8;
+      }
+      .buttons {
+        display: flex;
+        gap: 7px;
+      }
+      .textBtn {
+        min-height: 39px;
+      }
+      .badges .age {
+        color: #59667b;
+        background: transparent;
+      }
+      .stackNote {
+        border-radius: 12px;
+        gap: 12px;
+        padding: 14px 18px;
+        background: #edf7f3;
+        margin: 0 0 22px;
+        font-size: 15px;
+      }
+      .stackNote p {
+        color: #204c40;
+      }
+      .stackNote button {
+        flex-shrink: 0;
+      }
+      #shared {
+        margin-top: 25px;
+      }
+      .section-title {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .section-title > div p {
+        font-size: 15px;
+        margin-top: 7px;
+      }
+      #share {
+        position: sticky;
+        bottom: 8px;
+        border-radius: 15px;
+        background: #12213a;
+        padding: 14px 18px;
+        margin: 20px 0;
+        color: white;
+        box-shadow: 0 3px 22px #18264220;
+        z-index: 2;
+      }
+      #share .action {
+        background: white;
+        color: #0d42bb;
+        min-height: 39px;
+      }
+      #share p {
+        color: #dce5f6;
+        font-size: 14px;
+      }
+      #share .textBtn {
+        color: white;
+      }
+      #share input {
+        width: 100%;
+        background: #fff;
+        padding: 7px;
+        color: var(--ink);
+        font-size: 16px;
+        border-radius: 6px;
+        margin-top: 10px;
+      }
+      #shareDetails {
+        margin: 8px 0;
+        line-height: 1.4;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .bottom {
+        margin-top: 15px;
+        gap: 20px;
+      }
+      #more {
+        padding: 11px 15px;
+        background: var(--washed);
+        border-radius: 9px;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+      #empty {
+        padding: 24px 0;
+      }
+      #empty h3 {
+        margin-bottom: 7px;
+      }
+      #other {
+        margin: 15px 0 12px;
+      }
+      details {
+        padding: 17px 0;
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        font-weight: 620;
+      }
+      details p {
+        font-size: 15px;
+        margin-top: 10px;
+      }
+      #explainer {
+        padding: 32px 0 5px;
+      }
+      .otherList {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-top: 16px;
+        font-size: 14px;
+      }
+      .fine {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--quiet);
+      }
+      footer {
+        padding: 20px 0 32px;
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        font-family: inherit;
+      }
+      @media (max-width: 900px) {
+        #hero {
+          gap: 4%;
+          padding: 34px 0;
+        }
+        #drop {
+          padding: 20px;
+        }
+        .how {
+          gap: 9px;
+        }
+        .launch > p {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 760px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 32px);
+        }
+        header {
+          min-height: 54px;
+        }
+        nav {
+          gap: 15px;
+        }
+        #hero {
+          grid-template-columns: 1fr;
+          gap: 19px;
+          padding: 26px 0;
+        }
+        .launch {
+          gap: 10px;
+        }
+        h1 {
+          font-size: clamp(32px, 7.8vw, 42px);
+          max-width: 520px;
+        }
+        .launch > p {
+          max-width: 600px;
+        }
+        #drop {
+          padding: 15px 17px;
+          gap: 9px;
+        }
+        #notice:not(:empty) {
+          margin: -9px 0 18px;
+        }
+        .headings {
+          align-items: flex-start;
+          gap: 12px;
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        .field {
+          width: 100%;
+          min-width: 0;
+        }
+        .field input {
+          width: auto;
+        }
+        .filters {
+          gap: 4px;
+        }
+        .filters button,
+        .filters select {
+          padding: 0 12px;
+        }
+        .navrow {
+          flex-wrap: wrap;
+          gap: 9px;
+          padding: 11px 0;
+        }
+        .task {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 12px;
+          padding: 17px 0;
+        }
+        .task h3 {
+          font-size: 17px;
+          margin: 7px 0;
+        }
+        .buttons {
+          gap: 8px;
+        }
+        .buttons a {
+          flex-grow: 1;
+        }
+        .subline {
+          gap: 6px;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 5px;
+        }
+        .brand img {
+          width: 23px;
+          height: 23px;
+        }
+        nav a {
+          font-size: 13px;
+        }
+        .bottom {
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .cart {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 5px;
+        }
+        .shareActions {
+          justify-content: space-between;
+        }
+        #share {
+          bottom: 4px;
+          padding: 10px 13px;
+        }
+        #share p {
+          font-size: 13px;
+        }
+        .stackNote {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .section-title {
+          align-items: flex-start;
+        }
+        .how .action {
+          padding: 10px 12px;
+          min-height: 42px;
+        }
+      }
+      @media (max-width: 392px) {
+        nav {
+          gap: 10px;
+        }
+        nav a {
+          font-size: 12px;
+        }
+        .how > div {
+          font-size: 12px;
+        }
+        #drop h2 {
+          font-size: 18px;
+        }
+        #drop {
+          padding: 14px;
+        }
+        .filters button {
+          font-size: 13px;
+          padding: 0 10px;
+        }
+        .how > div svg {
+          display: none;
+        }
+        .how .action {
+          font-size: 14px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand img {
+          width: 21px;
+          height: 21px;
+        }
+        .subline small {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="https://opentoken2.vercel.app/" rel="noreferrer"
+        ><img alt="" src="data:image/svg+xml;base64,__ICON__" />opentoken</a
+      >
+      <nav>
+        <a id="save" download="OpenToken-Dependencies.html" href="/stack" rel="noreferrer">Save offline</a>
+        <a href="https://github.com/monterey-ai-labs/opentoken-stack" target="_blank" rel="noreferrer"
+          >Source ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to match packages on your device.</noscript>
+      <section id="shared" hidden>
+        <div class="section-title">
+          <div>
+            <h2 tabindex="-1">A shortlist for your team</h2>
+            <p>Check the issue and project rules before starting. The list doesn’t reserve work.</p>
+          </div>
+          <button class="textBtn" id="closeList">Browse all tasks ↓</button>
+        </div>
+        <ul id="saved"></ul>
+      </section>
+      <section id="hero">
+        <div class="launch">
+          <h1>Give back to the libraries you use</h1>
+          <p>
+            Find a GitHub issue in your dependencies. Pick a test or fix to work on with Codex or Claude.
+          </p>
+        </div>
+        <div id="drop">
+          <h2>Match a project file</h2>
+          <p>Drop a package.json, requirements.txt, pyproject.toml or Cargo.toml here.</p>
+          <div class="how">
+            <input type="file" id="file" hidden />
+            <button id="choose" class="action">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z" />
+                <path d="M3 18l3-7h17l-3 8" />
+              </svg>
+              Choose a file
+            </button>
+            <div>
+              <svg
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <rect x="5" y="10" width="14" height="12" rx="2" />
+                <path d="M8 10V6a4 4 0 0 1 8 0v4" /></svg
+              >Stays on this device
+            </div>
+          </div>
+        </div>
+      </section>
+      <p role="alert" id="notice"></p>
+      <div class="stackNote" hidden id="matches">
+        <p id="fileInfo" role="status"></p>
+        <button id="reset" class="textBtn">Clear file</button>
+      </div>
+      <section id="board">
+        <div class="headings">
+          <div>
+            <h2 id="boardTitle">Issues marked for help</h2>
+            <p id="edition"></p>
+          </div>
+          <label class="field">
+            <svg
+              width="17"
+              height="17"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Filter packages or issues"
+              placeholder="Search packages or issues"
+              id="query"
+              maxlength="128"
+            />
+          </label>
+        </div>
+        <div class="navrow">
+          <div id="types" class="filters" role="group" aria-label="Package registry">
+            <button data-type="all" aria-pressed="true">All</button>
+            <button data-type="npm" aria-pressed="false">npm</button>
+            <button data-type="pypi" aria-pressed="false">PyPI</button>
+            <button data-type="cargo" aria-pressed="false">Cargo</button>
+          </div>
+          <div class="filters">
+            <select id="label" aria-label="Filter by issue label">
+              <option value="">Both labels</option>
+              <option>good first issue</option>
+              <option>help wanted</option>
+            </select>
+            <span id="listStatus" role="status"></span>
+          </div>
+        </div>
+        <ul id="results"></ul>
+        <div id="empty" hidden>
+          <h3>No matching tasks here</h3>
+          <p id="hint"></p>
+          <button class="textBtn" id="showAll">Browse all tasks</button>
+        </div>
+        <details id="other" hidden>
+          <summary></summary>
+          <p>
+            Choose Find issues on the next page for a live check. Projects outside this snapshot link
+            directly to GitHub.
+          </p>
+          <div class="otherList"></div>
+        </details>
+        <div class="bottom">
+          <p class="fine">
+            Check the latest discussion and contribution rules on GitHub. Ask before starting if a project
+            requires it.
+          </p>
+          <button id="more">Show more</button>
+        </div>
+      </section>
+      <aside id="share" hidden>
+        <div class="cart">
+          <div>
+            <strong id="number"></strong>
+            <p>Share only the selected public repositories and issue numbers.</p>
+          </div>
+          <div class="shareActions">
+            <button id="review" aria-expanded="false" aria-controls="shareDetails" class="textBtn">
+              Review
+            </button>
+            <button id="clear" class="textBtn">Clear</button>
+            <button id="copy" class="action">Copy link</button>
+          </div>
+        </div>
+        <div id="shareDetails" hidden></div>
+        <input readonly hidden id="manual" aria-label="Shortlist link" />
+      </aside>
+      <section id="explainer">
+        <details>
+          <summary>What leaves my computer?</summary>
+          <p>
+            This page processes one file here, even offline. It makes no automatic lookups, stores no files
+            or searches and has no analytics. Use Save offline before selecting a file if you want to
+            disconnect. The download is a clean copy of the tool.
+          </p>
+          <p>
+            Open a link to visit the selected public repository or issue. Review task opens OpenToken with
+            the public repository and issue number. It lets you review a request before opening your coding
+            app. Normal site counts can apply on those pages.
+          </p>
+          <p>
+            A shortlist link reveals the projects and issue numbers you choose. Share it only if that’s
+            appropriate. It never includes your file, directory, versions or other packages.
+          </p>
+        </details>
+        <details>
+          <summary>What can I match?</summary>
+          <p id="about"></p>
+          <p>
+            A package name match can’t verify which repository supplied your installed copy. A private
+            package might use a public name. Check the project and version yourself.
+          </p>
+          <p id="method"></p>
+          <p>
+            This list can go out of date. An issue can already have a volunteer. A label inviting help
+            doesn’t imply permission to submit generated code. Read the project’s rules first.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <a href="https://opentoken2.vercel.app/help" rel="noreferrer">Look up a public repo →</a
+      ><a href="https://opentoken2.vercel.app/privacy" rel="noreferrer">Privacy</a>
+    </footer>
+    <script>
+      /* @offline-stack */
+    </script>
+  </body>
+</html>

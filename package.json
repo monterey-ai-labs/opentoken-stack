@@ -1,0 +1,10 @@
+{
+  "name": "opentoken-stack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node tools/build-stack.mjs",
+    "issues": "node tools/stack-issues.mjs"
+  }
+}
