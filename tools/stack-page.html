@@ -567,6 +567,63 @@
       select {
         font-family: inherit;
       }
+      #ownTest {
+        padding: clamp(14px, 3vw, 25px);
+        margin: 18px 0 30px;
+        background: #f2f6ff;
+        border-radius: 16px;
+      }
+      #localTitle {
+        font-size: 21px;
+        letter-spacing: -0.04em;
+      }
+      #localInfo,
+      #copyInfo {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+      .testHeading {
+        display: flex;
+        align-items: center;
+        gap: 12px 24px;
+        justify-content: space-between;
+      }
+      #taskText {
+        background: #fff;
+        color: #1e324c;
+        line-height: 1.52;
+        margin-top: 14px;
+        border: 1px solid #dce4f5;
+        padding: 12px 15px;
+        border-radius: 9px;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      #options {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        font-size: 14px;
+      }
+      #library {
+        min-width: 0;
+        padding: 5px 10px;
+        min-height: 38px;
+        font-size: 16px;
+        border-radius: 7px;
+        background: white;
+      }
+      @media (max-width: 600px) {
+        .testHeading {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        #taskText {
+          font-size: 14px;
+        }
+      }
       @media (max-width: 900px) {
         #hero {
           gap: 4%;
@@ -818,10 +875,28 @@
         <p id="fileInfo" role="status"></p>
         <button id="reset" class="textBtn">Clear file</button>
       </div>
+      <button class="textBtn" id="jumpIssues" hidden></button>
+      <section id="ownTest" aria-labelledby="localTitle" hidden>
+        <div class="testHeading">
+          <div>
+            <h2 id="localTitle">Test your own code</h2>
+            <p id="localInfo">
+              Copy this task into Codex or Claude with your project open. Review it before using your plan.
+            </p>
+          </div>
+          <button type="button" id="copyTest" class="action" aria-live="polite">Copy test task</button>
+        </div>
+        <label id="options" hidden
+          >Library
+          <select id="library" autocomplete="off"></select>
+        </label>
+        <p id="taskText" tabindex="0"></p>
+        <p id="copyInfo" role="status"></p>
+      </section>
       <section id="board">
         <div class="headings">
           <div>
-            <h2 id="boardTitle">Issues marked for help</h2>
+            <h2 id="boardTitle" tabindex="-1">Issues marked for help</h2>
             <p id="edition"></p>
           </div>
           <label class="field">

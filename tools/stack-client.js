@@ -43,6 +43,68 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
     return a
   }
   const names = { npm: 'npm', pypi: 'PyPI', cargo: 'Cargo' }
+  const tests = () => location.hash === '#test'
+  const title = document.querySelector('.launch h1')
+  const intro = document.querySelector('.launch p')
+  const standard = [title.textContent, intro.textContent]
+  const library = by('library')
+  const task = by('taskText')
+  let taskRevision = 0
+  function writeTask() {
+    taskRevision++
+    by('copyInfo').textContent = ''
+    by('copyTest').textContent = 'Copy test task'
+    const choice = library.value
+    task.textContent =
+      (choice
+        ? 'Find one place this project relies on ' + choice
+        : 'Find one library used by this project') +
+      '. Write one local test for a behavior we rely on that could change after an upgrade. Use the existing test suite and a small example. Run just that test and show me the diff and result. If coverage already exists, show me the test instead. Leave application code and dependencies unchanged. Don’t publish anything.'
+  }
+  function libraries() {
+    // Include only canonical names in the public directory. Never copy raw file text.
+    const matches = (current?.list || []).flatMap((row) => row.matches)
+    library.replaceChildren(
+      new Option('Let my coding app choose', ''),
+      ...matches.map((pkg) => new Option(pkg.name + ' · ' + names[pkg.type], pkg.name)),
+    )
+    by('options').hidden = !matches.length
+    library.selectedIndex = matches.length ? 1 : 0
+    writeTask()
+  }
+  library.onchange = writeTask
+  by('copyTest').onclick = async () => {
+    const rev = taskRevision
+    try {
+      await navigator.clipboard.writeText(task.textContent)
+      if (rev === taskRevision) by('copyTest').textContent = 'Copied'
+    } catch {
+      if (rev !== taskRevision) return
+      task.focus()
+      window.getSelection()?.selectAllChildren(task)
+      by('copyInfo').textContent = 'Copy the selected task manually.'
+    }
+  }
+  by('jumpIssues').onclick = () => {
+    by('boardTitle').focus({ preventScroll: true })
+    by('board').scrollIntoView()
+  }
+  function showTest(count) {
+    const hasIssues = count > 0
+    by('jumpIssues').hidden = !tests() || !hasIssues
+    by('jumpIssues').textContent =
+      'Browse ' +
+      count +
+      (current ? ' matching' : '') +
+      (count === 1 ? ' GitHub issue ↓' : ' GitHub issues ↓')
+    title.textContent = tests() ? 'Write a test for a library you use' : standard[0]
+    intro.textContent = tests()
+      ? 'Pick an open source issue or check your own code before the next upgrade.'
+      : standard[1]
+    by('ownTest').hidden = !tests() && (!current || hasIssues)
+    by('localTitle').textContent =
+      current && !hasIssues ? 'No matching requests? Test your own code' : 'Test your own code'
+  }
   const selected = new Set()
   const results = by('results'),
     query = by('query'),
@@ -150,9 +212,16 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
       actions.append(toggle)
     }
     const action = issue.title
-      ? link(issue.review, 'Review task →', 'open')
+      ? link(
+          issue.review + (tests() ? '#test' : ''),
+          tests() ? 'Review for a test →' : 'Review task →',
+          'open',
+        )
       : link(issue.github, 'Check on GitHub ↗', 'open')
-    action.setAttribute('aria-label', (issue.title ? 'Review task ' : 'Check ') + issue.key)
+    action.setAttribute(
+      'aria-label',
+      (issue.title ? (tests() ? 'Review for a test ' : 'Review task ') : 'Check ') + issue.key,
+    )
     actions.append(action)
     item.append(title, actions)
     return item
@@ -183,6 +252,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
         a.issue.key.localeCompare(b.issue.key),
     )
     const count = rows.length
+    showTest(count)
     by('boardTitle').textContent = current ? 'Tasks in your dependencies' : 'Issues marked for help'
     for (const tab of typeButtons) tab.setAttribute('aria-pressed', String(tab.dataset.type === type))
     by('listStatus').textContent = count === 1 ? '1 task' : count + ' tasks'
@@ -222,6 +292,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
   function resetFile() {
     reading++
     current = null
+    libraries()
     notice.textContent = ''
     info.textContent = ''
     matched.hidden = true
@@ -233,7 +304,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
     const pane = by('shared')
     pane.hidden = !list
     by('saved').replaceChildren(...(list || []).map((issue) => card(issue)))
-    if (!list && location.hash)
+    if (!list && location.hash && !tests())
       notice.textContent = 'This shortlist is incomplete or contains an unknown project.'
     else notice.textContent = ''
     updateList()
@@ -250,6 +321,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
     by('board').scrollIntoView()
   }
   window.addEventListener('hashchange', () => {
+    render()
     shared()
     if (!by('shared').hidden) {
       by('shared').querySelector('h2').focus({ preventScroll: true })
@@ -299,6 +371,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
         return
       }
       current = stack.match(data.packages)
+      libraries()
       const count = current.matched,
         total = data.packages.length
       info.textContent =
@@ -332,6 +405,7 @@ function showStack({ readManifest, manifestNames }, stack, snapshot) {
     drop.classList.remove('dragging')
     if (e.dataTransfer?.files?.length) choose(Array.from(e.dataTransfer.files))
   })
+  libraries()
   render()
   shared()
 }

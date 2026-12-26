@@ -10,6 +10,15 @@ Pick a file from a project and find GitHub issues in its direct dependencies. Th
 
 For a team, add up to six public issues to a shortlist, review the list and copy its link. It contains the chosen repository names and issue numbers. It can reveal projects you use, so only share it if that’s appropriate.
 
+## Write a test before your next upgrade
+
+Open [Write a test for a library you use](https://opentoken2.vercel.app/stack#test) or add `#test` to the offline page address.
+
+- **In your project** — Copy the task into your coding app with the project open. You can choose a matched library first. For example, if your app uses a date library, check that its overnight events still end on the right day. Review the task and the files your app can read before using your plan.
+- **In an open source project** — Browse issues and pick **Review for a test**. Read the issue, current discussion, open changes and maintainer rules first. If they welcome a test and the issue is free, reproduce it locally. Only share work you have checked yourself. **Copy test link** shares the public repository, issue number and choice of task so someone else can try it.
+
+The offline reader never starts your coding app. Copying a task includes the selected public package name if you chose one. Your project name, file contents and dependency versions stay out of the task.
+
 ## From your terminal
 
 From this checkout, with Node 22 or newer, run one of these commands. There are no dependencies to install.

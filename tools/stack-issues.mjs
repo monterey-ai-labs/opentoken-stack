@@ -176,7 +176,7 @@ export function collect(projects, request = github, now = Date.now()) {
   const repos = projects.map((p) => p?.repo)
   if (
     !repos.length ||
-    repos.length > 180 ||
+    repos.length > 280 ||
     repos.some((r) => typeof r !== 'string' || !project.test(r)) ||
     new Set(repos.map((r) => r.toLowerCase())).size !== repos.length
   )

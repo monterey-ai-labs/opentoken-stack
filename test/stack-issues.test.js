@@ -196,7 +196,9 @@ test('invalid projects, incomplete responses and budget stops never generate a r
   assert.throws(() =>
     collect([{ repo }], () => ({ data: { rateLimit: { remaining: 4321, cost: 1 } }, errors: [{}] }), now),
   )
-  const all = Array.from({ length: 180 }, (_, i) => ({ repo: 'Org/project-' + i }))
+  const all = Array.from({ length: 280 }, (_, i) => ({ repo: 'Org/project-' + i }))
+  assert.throws(() => collect([...all, { repo: 'Org/extra' }], request, now))
+  assert.equal(queries.length, 0)
   const low = mock(
     () => ({}),
     () => ({ remaining: 1199, cost: 1 }),
@@ -211,8 +213,8 @@ test('invalid projects, incomplete responses and budget stops never generate a r
   assert.equal(result.snapshot, undefined)
   assert.equal(result.stats.points, 600)
   const full = collect(all, request, now)
-  assert.equal(full.snapshot.checked.length, 180)
-  assert.equal(full.stats.calls, 40)
+  assert.equal(full.snapshot.checked.length, 280)
+  assert.equal(full.stats.calls, 62)
 })
 
 test('isolate a GitHub internal error, never keep a partial batch or retry authorization failures', () => {
